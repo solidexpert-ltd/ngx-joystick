@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter, Input, ElementRef, OnDestroy, ViewChild, AfterViewInit } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, Input, ElementRef, OnDestroy, ViewChild, AfterViewInit, ChangeDetectionStrategy } from '@angular/core';
 import * as nipplejs from 'nipplejs';
 import { fromEvent, Subscription } from 'rxjs';
 
@@ -8,11 +8,13 @@ export interface JoystickEvent {
 }
 
 @Component({
-  selector: 'ngx-joystick',
-  template: `
+    selector: 'ngx-joystick',
+    template: `
   <div #joystickContainer style="width: 100%; height: 100%" id="static"></div>
   `,
-  styles: [],
+    styles: [],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class NgxJoystickComponent implements OnInit, OnDestroy, AfterViewInit {
   @ViewChild('joystickContainer') joystickContainer!: ElementRef;

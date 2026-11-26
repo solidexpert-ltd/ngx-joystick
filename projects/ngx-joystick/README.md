@@ -1,47 +1,25 @@
-# NgxJoystick
+# @solidexpert/ngx-joystick
 
-NgxJoystick is an angular joystick component. It is a wrapper around the [nipplejs](https://yoannmoi.net/nipplejs/) library providing joystick functionality to your angular application.
+NgxJoystick is an Angular joystick component. It is a wrapper around the [nipplejs](https://yoannmoi.net/nipplejs/) library providing joystick functionality to your Angular application.
 
-## Demo
+Maintained by [solidexpert-ltd](https://github.com/solidexpert-ltd/ngx-joystick).
 
-https://wweitzel.github.io/ngx-joystick/
-
----
+Upstream project: [https://github.com/wweitzel/ngx-joystick](https://github.com/wweitzel/ngx-joystick) (archived). Copyright remains with the original authors; see [LICENSE](LICENSE).
 
 ## Installation
-For Angular 16 projects
-```
-npm install ngx-joystick
-```
-For Angular 15 projects
-```
-npm install ngx-joystick@3.0.2
-```
-For Angular 14 projects
-```
-npm install ngx-joystick@2.0.1
-```
-For Angular 12 projects
-```
-npm install ngx-joystick@1.0.6
-```
-For Angular 11 projects
-```
-npm install ngx-joystick@1.0.3
-```
-For Angular 8 projects
-```
-npm install ngx-joystick@0.1.1
-```
-https://www.npmjs.com/package/ngx-joystick
 
----
+```bash
+npm install @solidexpert/ngx-joystick
+```
 
-## Example Usage
+Peer dependencies: `@angular/core` and `@angular/common` `^22.0.0`.
 
-Import `NgxJoystickModule` in your module. For example,
+## Example usage
+
+Import `NgxJoystickModule` in your module:
+
 ```typescript
-import { NgxJoystickModule } from 'ngx-joystick';  <--- Added
+import { NgxJoystickModule } from '@solidexpert/ngx-joystick';
 
 @NgModule({
   declarations: [
@@ -49,7 +27,7 @@ import { NgxJoystickModule } from 'ngx-joystick';  <--- Added
   ],
   imports: [
     BrowserModule,
-    NgxJoystickModule <--- Added
+    NgxJoystickModule
   ],
   providers: [],
   bootstrap: [AppComponent]
@@ -57,4 +35,32 @@ import { NgxJoystickModule } from 'ngx-joystick';  <--- Added
 export class AppModule { }
 ```
 
-Then see `src/app` files for usage. Make sure to look at the css as well.
+```html
+<ngx-joystick
+  [options]="staticOptions"
+  (start)="onStart($event)"
+  (move)="onMove($event)"
+  (end)="onEnd($event)">
+</ngx-joystick>
+```
+
+```typescript
+import { JoystickEvent } from '@solidexpert/ngx-joystick';
+import { JoystickManagerOptions } from 'nipplejs';
+
+staticOptions: JoystickManagerOptions = {
+  mode: 'static',
+  position: { left: '50%', top: '50%' },
+  color: 'blue',
+};
+
+onMove(event: JoystickEvent) {
+  console.log(event.data);
+}
+```
+
+`options` is a nipplejs `JoystickManagerOptions` object. Outputs are `move`, `start`, `end`, `dir`, `dirUp`, `dirDown`, `dirLeft`, `dirRight`, `plain`, `plainUp`, `plainDown`, `plainLeft`, and `plainRight`. Each emits a `JoystickEvent` with nipplejs `event` and `data`.
+
+## License
+
+MIT. Copyright (c) 2019 Wesley Weitzel.

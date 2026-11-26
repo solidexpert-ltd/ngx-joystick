@@ -4,6 +4,9 @@
   "allowedNonPeerDependencies": [
     "nipplejs"
   ],
+  "assets": [
+    "LICENSE"
+  ],
   "lib": {
     "entryFile": "src/public-api.ts"
   }

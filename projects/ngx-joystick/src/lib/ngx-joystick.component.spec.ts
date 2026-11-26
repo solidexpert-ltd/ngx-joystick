@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { NgxJoystickComponent } from './ngx-joystick.component';
 
@@ -6,7 +6,7 @@ describe('NgxJoystickComponent', () => {
   let component: NgxJoystickComponent;
   let fixture: ComponentFixture<NgxJoystickComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ NgxJoystickComponent ]
     })

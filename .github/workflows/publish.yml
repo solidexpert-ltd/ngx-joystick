@@ -1,0 +1,70 @@
+name: Publish to npm
+
+on:
+  push:
+    branches:
+      - master
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Set publish version
+        env:
+          GITHUB_RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+
+          const rootPkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          const raw =
+            (rootPkg.devDependencies && rootPkg.devDependencies['@angular/core']) ||
+            (rootPkg.dependencies && rootPkg.dependencies['@angular/core']) ||
+            (rootPkg.peerDependencies && rootPkg.peerDependencies['@angular/core']);
+
+          if (!raw) {
+            throw new Error('missing @angular/core');
+          }
+
+          const angularMajor = String(raw).replace(/^[^0-9]*/, '').split('.')[0];
+          const buildNumber = process.env.GITHUB_RUN_NUMBER;
+          if (!buildNumber) {
+            throw new Error('GITHUB_RUN_NUMBER is not defined.');
+          }
+
+          const nextVersion = `${angularMajor}.0.${buildNumber}`;
+          const libPkgPath = 'projects/ngx-joystick/package.json';
+          const libPkg = JSON.parse(fs.readFileSync(libPkgPath, 'utf8'));
+          libPkg.version = nextVersion;
+          fs.writeFileSync(libPkgPath, JSON.stringify(libPkg, null, 2) + '\n');
+          console.log(`Publish version: ${nextVersion}`);
+          NODE
+
+      - name: Build
+        run: npm run build
+
+      - name: Publish to NPM
+        working-directory: dist/ngx-joystick
+        run: |
+          if [ -n "${NPM_CONFIG_USERCONFIG:-}" ] && [ -f "$NPM_CONFIG_USERCONFIG" ]; then
+            sed -i '/_authToken/d' "$NPM_CONFIG_USERCONFIG"
+          fi
+          unset NODE_AUTH_TOKEN
+          npm publish --access public --tag latest
